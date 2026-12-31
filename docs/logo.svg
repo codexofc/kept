@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="140" viewBox="0 0 560 140" role="img" aria-label="Kept, local memory for coding agents">
+  <!-- One logo for light and dark pages: its colours read on both. -->
+  <!-- The mark: a fact, and the traces each reading leaves around it. -->
+  <style>
+    .ring { animation: wave 3.2s ease-in-out infinite; }
+    .outer { animation-delay: .35s; }
+    @keyframes wave { 0%, 45%, 100% { opacity: 1 } 15% { opacity: .35 } 30% { opacity: 1 } }
+    @media (prefers-reduced-motion: reduce) { .ring { animation: none } }
+  </style>
+  <g fill="none" stroke="#c4531c" stroke-width="9.3" stroke-linecap="round">
+    <path class="ring" d="M 46.4 81.0 A 26 26 0 1 1 93.6 81.0"/>
+    <path class="ring outer" d="M 23.4 53.0 A 49.6 49.6 0 0 1 116.6 53.0"/>
+    <path class="ring outer" d="M 108.0 101.9 A 49.6 49.6 0 0 1 32.0 101.9"/>
+  </g>
+  <circle cx="70" cy="70" r="10.5" fill="#c4531c"/>
+  <text x="150" y="86" font-family="Georgia, 'Times New Roman', serif" font-size="64" font-weight="500" letter-spacing="-1" fill="#c4531c">kept</text>
+  <text x="153" y="116" font-family="Helvetica, Arial, sans-serif" font-size="17" fill="#7a828c">local memory for coding agents</text>
+</svg>

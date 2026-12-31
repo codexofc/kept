@@ -1,0 +1,13 @@
+{
+  "name": "kept",
+  "description": "Kept, a local memory for coding agents",
+  "owner": { "name": "Arthur Michon" },
+  "plugins": [
+    {
+      "name": "kept",
+      "source": "./plugins/kept",
+      "description": "Finds in your own notes the one that answers, by meaning, on your machine",
+      "category": "productivity"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+# For what cargo runs: a test, an example, and the `kept` they start. They say which memory
+# they work on, or stop. Without this, one that forgets would read your real notes.
+[env]
+KEPT_NO_DEFAULT_ROOT = "1"

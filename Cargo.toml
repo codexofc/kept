@@ -1,0 +1,64 @@
+[package]
+name = "kept"
+version = "0.8.0"
+edition = "2021"
+rust-version = "1.98"
+description = "Local memory for coding agents: finds the note that answers, by meaning, on your machine. Nothing online, nothing running at rest."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/codexofc/kept"
+readme = "README.md"
+keywords = ["embeddings", "semantic-search", "memory", "agents", "mcp"]
+categories = ["command-line-utilities", "text-processing"]
+exclude = ["docs/*.png", "docs/*.pdf", "bench/", ".github/", "scripts/", "Dockerfile", "install.sh"]
+
+[lib]
+name = "kept"
+path = "src/lib.rs"
+
+[[bin]]
+name = "kept"
+path = "src/main.rs"
+
+[dependencies]
+# From api-22 on, the runtime picks the device by itself: see src/runtime.rs.
+ort = { version = "=2.0.0-rc.15", default-features = false, features = ["std", "load-dynamic", "api-21"] }
+spm_precompiled = "0.1"
+base64 = "0.13"
+serde_json = { version = "1", features = ["preserve_order"] }
+serde = { version = "1", features = ["derive"] }
+memmap2 = "0.9"
+sha2 = "0.10"
+libc = "0.2"
+regex = "1"
+# The database, compiled in: no library to install.
+rusqlite = { version = "0.44", default-features = false, features = ["bundled", "cache", "fallible_uint"] }
+unicode-normalization = "0.1"
+
+[dev-dependencies]
+# Reference implementation for the tokenizer parity test. Never linked into the binary.
+tokenizers = { version = "0.21", default-features = false, features = ["onig"] }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+
+# `kept tray`: the mark in the menu bar or the system tray. macOS and Windows go
+# through tray-icon and tao, Linux through the StatusNotifierItem D-Bus protocol in
+# pure Rust, so no GTK at build or run time.
+[target.'cfg(not(target_os = "linux"))'.dependencies]
+tray-icon = { version = "0.24", optional = true }
+tao = { version = "0.37", optional = true }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = { version = "0.6", optional = true }
+objc2-app-kit = { version = "0.3", optional = true }
+objc2-foundation = { version = "0.3", optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = { version = "0.3", optional = true, default-features = false, features = ["async-io", "blocking"] }
+
+[features]
+# On by default: an install without it silently took the mark away.
+default = ["tray"]
+tray = ["dep:tray-icon", "dep:tao", "dep:ksni", "dep:objc2", "dep:objc2-app-kit", "dep:objc2-foundation"]

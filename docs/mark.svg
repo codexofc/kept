@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="140" height="140" viewBox="0 0 140 140" role="img" aria-label="Kept">
+  <g fill="none" stroke="#b7410e" stroke-width="9.3" stroke-linecap="round">
+    <path class="ring" d="M 46.4 81.0 A 26 26 0 1 1 93.6 81.0"/>
+    <path class="ring outer" d="M 23.4 53.0 A 49.6 49.6 0 0 1 116.6 53.0"/>
+    <path class="ring outer" d="M 108.0 101.9 A 49.6 49.6 0 0 1 32.0 101.9"/>
+  </g>
+  <circle cx="70" cy="70" r="10.5" fill="#b7410e"/>
+</svg>

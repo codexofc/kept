@@ -1,0 +1,86 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  check:
+    name: fmt, clippy, tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo clippy --all-targets --no-default-features -- -D warnings
+      # Tests that need the model skip themselves when it is absent; everything
+      # else (parsing, ranking, index, life cycle, MCP over stdio) runs here.
+      - run: cargo test --all-targets
+
+  # What needs a model: the engine, the warm process, the vectors against those of the
+  # reference, and that nothing is sent anywhere.
+  models:
+    name: tests with the models
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        id: models
+        with:
+          path: ~/.kept
+          key: kept-files-${{ hashFiles('src/install.rs', 'src/models.rs') }}
+      # The setup of a user, then the reference tokenizers the parity tests compare with.
+      - if: steps.models.outputs.cache-hit != 'true'
+        run: |
+          cargo build --release
+          target/release/kept init "$HOME/notes" --model granite-multilingual
+          target/release/kept config unset KEPT_MODEL
+          target/release/kept init "$HOME/notes"
+          for repo in codexofc/kept-embedding-v1 ibm-granite/granite-embedding-278m-multilingual ibm-granite/granite-embedding-97m-multilingual-r2; do
+            mkdir -p "$HOME/.kept/models/${repo##*/}"
+            curl -sSfL -o "$HOME/.kept/models/${repo##*/}/tokenizer.json" "https://huggingface.co/$repo/resolve/main/tokenizer.json"
+          done
+          du -sh "$HOME/.kept/models"/*
+      # A test that does not find its model fails here, instead of passing without a word.
+      - run: cargo test --release --all-targets --no-fail-fast
+        env:
+          KEPT_TESTS_NEED_MODELS: 1
+          KEPT_TEST_MODEL: /home/runner/.kept/models/granite-embedding-278m-multilingual
+
+  build:
+    name: release build (${{ matrix.target }})
+    needs: check
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build --release --target ${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kept-${{ matrix.target }}
+          path: target/${{ matrix.target }}/release/kept

@@ -1,0 +1,11 @@
+{
+  "description": "Gives each message the passages of the memory that answer it, and nothing when none does",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/kept.sh\" hook --tools", "timeout": 10 }] }
+    ],
+    "SessionStart": [
+      { "matcher": "compact|clear", "hooks": [{ "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/kept.sh\" hook --tools", "timeout": 10 }] }
+    ]
+  }
+}

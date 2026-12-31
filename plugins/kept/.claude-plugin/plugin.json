@@ -1,0 +1,10 @@
+{
+  "name": "kept",
+  "version": "0.8.0",
+  "description": "A local memory for your sessions: finds in your own notes the one that answers, by meaning. Needs the `kept` program.",
+  "author": { "name": "Arthur Michon" },
+  "homepage": "https://github.com/codexofc/kept",
+  "repository": "https://github.com/codexofc/kept",
+  "license": "MIT OR Apache-2.0",
+  "keywords": ["memory", "notes", "search", "mcp"]
+}
